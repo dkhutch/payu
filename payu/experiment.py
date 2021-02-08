@@ -177,7 +177,7 @@ class Experiment(object):
 
         # MPI library
         mpi_config = self.config.get('mpi', {})
-        mpi_modname = mpi_config.get('module', 'openmpi')
+        mpi_modname = mpi_config.get('module', 'mpprun')
         self.modules.add(mpi_modname)
 
         # Unload non-essential modules
@@ -337,7 +337,7 @@ class Experiment(object):
 
     def run(self, *user_flags):
 
-        self.load_modules()
+        #self.load_modules()
 
         f_out = open(self.stdout_fname, 'w')
         f_err = open(self.stderr_fname, 'w')
@@ -359,12 +359,12 @@ class Experiment(object):
             os.environ[var] = env_value
 
         mpi_config = self.config.get('mpi', {})
-        mpi_runcmd = mpi_config.get('runcmd', 'mpirun')
+        mpi_runcmd = mpi_config.get('runcmd', 'mpprun')
 
         if self.config.get('scalasca', False):
             mpi_runcmd = ' '.join(['scalasca -analyze', mpi_runcmd])
 
-        mpi_flags = self.config.get('mpirun')
+        mpi_flags = self.config.get('mpprun')
         # Correct an empty mpirun entry
         if mpi_flags is None:
             mpi_flags = []
@@ -395,14 +395,14 @@ class Experiment(object):
 
             # Update MPI library module (if not explicitly set)
             # TODO: Check for MPI library mismatch across multiple binaries
-            if mpi_module is None:
-                mpi_module = envmod.lib_update(model.exec_path, 'libmpi.so')
+            #if mpi_module is None:
+                #mpi_module = envmod.lib_update(model.exec_path, 'libmpi.so')
 
             model_prog = []
 
             # Our MPICH wrapper does not support a working directory flag
-            if not mpi_module.startswith('mvapich'):
-                model_prog.append('-wdir {}'.format(model.work_path))
+            #if not mpi_module.startswith('mvapich'):
+            #    model_prog.append('-wdir {}'.format(model.work_path))
 
             # Append any model-specific MPI flags
             model_flags = model.config.get('mpiflags', [])
@@ -445,11 +445,13 @@ class Experiment(object):
         print(cmd)
 
         # Our MVAPICH wrapper does not support working directories
-        if mpi_module.startswith('mvapich'):
-            curdir = os.getcwd()
-            os.chdir(self.work_path)
-        else:
-            curdir = None
+        #if mpi_module.startswith('mvapich'):
+        #    curdir = os.getcwd()
+        #    os.chdir(self.work_path)
+        #else:
+        #    curdir = None
+        curdir = os.getcwd()
+        os.chdir(self.work_path)
 
         if env:
             # TODO: Replace with mpirun -x flag inputs
@@ -508,6 +510,14 @@ class Experiment(object):
         if run_script:
             self.run_userscript(run_script)
 
+        combine = self.userscripts.get('combine')
+        if combine:
+            here = os.getcwd()
+            os.chdir(self.work_path)
+            combine_path = os.path.join(self.lab.bin_path, combine)
+            sp.check_call(combine_path)
+            os.chdir(here)
+
     def archive(self):
 
         mkdir_p(self.archive_path)
@@ -546,7 +556,7 @@ class Experiment(object):
         for res_dir in prior_restart_dirs:
 
             res_idx = int(res_dir.lstrip('restart'))
-            if (not res_idx % restart_freq == 0 and
+            if (not (res_idx + 1) % restart_freq == 0 and
                     res_idx <= (self.counter - restart_history)):
 
                 res_path = os.path.join(self.archive_path, res_dir)
@@ -577,7 +587,7 @@ class Experiment(object):
         """Submit a postprocessing script after collation"""
         assert self.postscript
 
-        cmd = 'qsub {}'.format(self.postscript)
+        cmd = 'sbatch {}'.format(self.postscript)
 
         cmd = shlex.split(cmd)
         rc = sp.call(cmd)
@@ -736,14 +746,11 @@ class Experiment(object):
             f for f in os.listdir(os.curdir) if os.path.isfile(f) and (
                 f == self.stdout_fname or
                 f == self.stderr_fname or
-                f.startswith(short_job_name + '.o') or
-                f.startswith(short_job_name + '.e') or
-                f.startswith(short_job_name[:13] + '_c.o') or
-                f.startswith(short_job_name[:13] + '_c.e')
+                f.startswith('slurm-')
             )
         ]
 
-        pbs_log_path = os.path.join(os.curdir, 'pbs_logs')
+        pbs_log_path = os.path.join(os.curdir, 'slurm_logs')
         mkdir_p(pbs_log_path)
 
         for f in logs:

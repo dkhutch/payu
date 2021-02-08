@@ -7,6 +7,7 @@ from payu.models.mom import Mom
 from payu.models.oasis import Oasis
 from payu.models.um import UnifiedModel
 from payu.models.mom6 import Mom6
+from payu.models.nemo import Nemo
 
 index = {
     'access':   Access,
@@ -15,6 +16,7 @@ index = {
     'matm':     Matm,
     'mitgcm':   Mitgcm,
     'mom':      Mom,
+    'nemo':     Nemo,
     'oasis':    Oasis,
     'um':       UnifiedModel,
     'mom6':     Mom6,

@@ -19,7 +19,6 @@ arguments = [args.model, args.config, args.initial, args.nruns,
 
 
 def runcmd(model_type, config_path, init_run, n_runs, lab_path):
-
     # Get job submission configuration
     pbs_config = cli.get_config(config_path)
     pbs_vars = cli.set_env_vars(init_run, n_runs, lab_path)
@@ -30,7 +29,7 @@ def runcmd(model_type, config_path, init_run, n_runs, lab_path):
         pbs_config['queue'] = 'normal'
 
     # TODO: Create drivers for servers
-    max_cpus_per_node = 16
+    max_cpus_per_node = 32
 
     # Adjust the CPUs for any model-specific settings
     # TODO: Incorporate this into the Model driver
@@ -88,7 +87,7 @@ def runcmd(model_type, config_path, init_run, n_runs, lab_path):
     # Update the (possibly unchanged) value of ncpus
     pbs_config['ncpus'] = n_cpus
 
-    # Set memory to use the complete node if unspeficied
+    # Set memory to use the complete node if unspecified
     # TODO: Move RAM per node as variable
     pbs_mem = pbs_config.get('mem')
     if not pbs_mem and n_cpus > max_cpus_per_node:
@@ -115,3 +114,17 @@ def runscript():
 
     if expt.n_runs > 0:
         expt.resubmit()
+    if expt.n_runs == 0:
+        mail_job = ['#!/bin/tcsh',
+                    '#SBATCH -A snic2019-1-2',
+                    '#SBATCH -t 0:05:00',
+                    '#SBATCH -c 1',
+                    '#SBATCH -J %s' % os.getcwd().split('/')[-1],
+                    '#SBATCH --mail-type=END',
+                    '#SBATCH --mail-user="david.hutchinson@geo.su.se"',
+                    '',
+                    'echo "email sent"']
+        f = open('slurm-email','w')
+        f.write('\n'.join(mail_job))
+        f.close()
+        os.system('sbatch slurm-email')
