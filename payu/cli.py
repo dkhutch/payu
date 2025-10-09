@@ -69,7 +69,7 @@ def get_config(config_path):
 
     try:
         with open(config_path, 'r') as config_file:
-            config = yaml.load(config_file)
+            config = yaml.safe_load(config_file)
     except (TypeError, IOError) as exc:
         if config_path is None:
             config = {}
@@ -122,8 +122,9 @@ def set_env_vars(init_run=None, n_runs=None, lab_path=None, dir_path=None):
     except KeyError:
         payu_env_vars['PYTHONPATH'] = payu_path
 
-    payu_modnames = [mod for mod in os.environ['LOADEDMODULES'].split(':')
-                     if mod.startswith('payu')]
+    #payu_modnames = [mod for mod in os.environ['LOADEDMODULES'].split(':')
+    #                 if mod.startswith('payu')]
+    payu_modnames = False
     if payu_modnames:
         payu_mname = payu_modnames[0]
 
@@ -172,29 +173,32 @@ def submit_job(pbs_script, pbs_config, pbs_vars=None):
 
     pbs_flags = []
 
-    pbs_queue = pbs_config.get('queue', 'normal')
-    if format(pbs_queue) != 'normal':
-        pbs_flags.append('--reservation {}'.format(pbs_queue))
+    pbs_queue = pbs_config.get('queue', 'parallel')
+    #if format(pbs_queue) != 'parallel':
+    pbs_flags.append('--partition={}'.format(pbs_queue))
 
-    pbs_project = pbs_config.get('project', os.environ['PROJECT'])
-    pbs_flags.append('-A {}'.format(pbs_project))
+    # pbs_project = pbs_config.get('project', os.environ['PROJECT'])
+    # pbs_flags.append('-A {}'.format(pbs_project))
 
     walltime = pbs_config.get('walltime')
     # If walltime is an integer, convert from seconds to minutes
     if isinstance(walltime, int):
         walltime = walltime / 60
-    pbs_flags.append('-t {}'.format(walltime))
+    pbs_flags.append('--time={}'.format(walltime))
 
     ncpus = pbs_config.get('ncpus')
-    if ncpus < 32:
-        pbs_flags.append('-c {}'.format(ncpus))
-    else:   
-        nodes = ncpus / 32
-        pbs_flags.append('-N {}'.format(nodes))
-        pbs_flags.append('--exclusive')
+    pbs_flags.append('--nodes=1')
+    pbs_flags.append('--tasks-per-node={}'.format(ncpus))
+    pbs_flags.append('--ntasks={}'.format(ncpus))
+    # if ncpus < 32:
+    #     pbs_flags.append('-c {}'.format(ncpus))
+    # else:   
+    #     nodes = ncpus / 32
+    #     pbs_flags.append('-N {}'.format(nodes))
+    #     pbs_flags.append('--exclusive')
 
     memlim = pbs_config.get('mem')
-    pbs_flags.append('--mem {}'.format(memlim))
+    pbs_flags.append('--mem={}'.format(memlim))
 
     email = pbs_config.get('email', 'FAIL')
     if email in ['BEGIN','END','FAIL','REQUEUE','ALL',
@@ -207,12 +211,12 @@ def submit_job(pbs_script, pbs_config, pbs_vars=None):
     pbs_jobname = pbs_config.get('jobname')
     if pbs_jobname:
         # PBSPro has a 15-character jobname limit
-        pbs_flags.append('-J {}'.format(pbs_jobname[:15]))
+        pbs_flags.append('--job-name={}'.format(pbs_jobname[:15]))
 
-    pbs_vars['PROJECT'] = pbs_project
+    # pbs_vars['PROJECT'] = pbs_project
     if pbs_vars:
         pbs_vstring = ','.join('{}={}'.format(k, v)
-                               for k, v in pbs_vars.iteritems())
+                               for k, v in pbs_vars.items())
         pbs_flags.append('--export ' + pbs_vstring)
 
     # Append any additional qsub flags here
@@ -226,6 +230,8 @@ def submit_job(pbs_script, pbs_config, pbs_vars=None):
             if os.path.isdir(path) and pbs_script in os.listdir(path):
                 pbs_script = os.path.join(path, pbs_script)
                 break
+    # pbs_flags.append('--wrap')
+    new_script = f"'module load intel/2022.05; {pbs_script}'" # not used currently
 
     # Construct full command
     cmd = 'sbatch {} {}'.format(' '.join(pbs_flags), pbs_script)

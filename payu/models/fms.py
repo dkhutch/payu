@@ -106,8 +106,11 @@ class Fms(Model):
 
         # If this is run interactively NCPUS is set in collate_cmd, otherwise
         # the cpu_count will return the number of CPUs assigned to the PBS job
-        count = int(os.environ.get('NCPUS', multiprocessing.cpu_count()))
-        pool = multiprocessing.Pool(processes=count)
+
+        # count = int(os.environ.get('NCPUS', multiprocessing.cpu_count()))
+        # count = int(os.environ.get('NCPUS', os.cpu_count()))
+        # pool = multiprocessing.Pool(processes=count)
+        pool = multiprocessing.Pool(processes=1)
 
         # Collate each tileset into a single file
         for nc_fname in mnc_tiles:
@@ -121,8 +124,10 @@ class Fms(Model):
 
             cmd = '{} {} {} {}'.format(mppnc_path, collate_flags, nc_fname,
                                        ' '.join(mnc_tiles[nc_fname]))
-            print cmd
+            print(cmd)
+            # print(os.pwd())
             pool.apply_async(cmdthread, args=(cmd, self.output_path))
+            # sp.check_call(shlex.split(cmd))
 
         pool.close()
         pool.join()

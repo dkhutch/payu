@@ -133,6 +133,7 @@ class Experiment(object):
         assert self.archive_path
 
         current_counter = os.environ.get('PAYU_CURRENT_RUN')
+
         if current_counter:
             self.counter = int(current_counter)
         else:
@@ -177,7 +178,7 @@ class Experiment(object):
 
         # MPI library
         mpi_config = self.config.get('mpi', {})
-        mpi_modname = mpi_config.get('module', 'mpprun')
+        mpi_modname = mpi_config.get('module', 'mpirun')
         self.modules.add(mpi_modname)
 
         # Unload non-essential modules
@@ -250,6 +251,7 @@ class Experiment(object):
 
         # Check to see if we've provided a hard coded path -- valid for collate
         dir_path = os.environ.get('PAYU_DIR_PATH')
+        
         if dir_path is not None:
             self.output_path = os.path.normpath(dir_path)
         else:
@@ -359,12 +361,13 @@ class Experiment(object):
             os.environ[var] = env_value
 
         mpi_config = self.config.get('mpi', {})
-        mpi_runcmd = mpi_config.get('runcmd', 'mpprun')
+        mpi_runcmd = mpi_config.get('runcmd', 'mpirun')
+        print(mpi_runcmd)
 
         if self.config.get('scalasca', False):
             mpi_runcmd = ' '.join(['scalasca -analyze', mpi_runcmd])
 
-        mpi_flags = self.config.get('mpprun')
+        mpi_flags = self.config.get('mpirun')
         # Correct an empty mpirun entry
         if mpi_flags is None:
             mpi_flags = []

@@ -23,7 +23,7 @@ def runcmd(model_type, config_path, init_run, n_runs, lab_path, dir_path):
     pbs_config = cli.get_config(config_path)
     pbs_vars = cli.set_env_vars(init_run, n_runs, lab_path, dir_path)
 
-    collate_queue = pbs_config.get('collate_queue', 'normal')
+    collate_queue = pbs_config.get('collate_queue', 'quicktest')
     pbs_config['queue'] = collate_queue
 
     n_cpus_request = pbs_config.get('collate_ncpus', 1)
@@ -89,6 +89,8 @@ def runscript():
         # Not a PBS batch job: set ncpus in environment
         if 'collate_ncpus' in expt.config:
             os.environ['NCPUS'] = str(expt.config['collate_ncpus'])
+
+    dir(expt)
 
     expt.collate()
     if expt.postscript:

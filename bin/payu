@@ -1,8 +1,14 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 # coding: utf-8
 
 #from payu import reversion
 #reversion.repython('2.7.6', __file__)
+
+# import os
+
+# os.system('module list')
+#os.system('source ~/.bash_profile')
+#os.system('module load intel/2022.05')
 
 from payu import cli
 cli.parse()

@@ -11,7 +11,7 @@ from __future__ import print_function
 # Standard Library
 import datetime
 import fileinput
-import imp
+#import imp
 import os
 import shutil
 import string
@@ -87,17 +87,17 @@ class UnifiedModel(Model):
 
         # Set up environment variables needed to run UM.
         # Look for a python file in the config directory.
-        um_env = imp.load_source('um_env',
-                                 os.path.join(self.control_path, 'um_env.py'))
-        um_vars = um_env.vars
+        #um_env = imp.load_source('um_env',
+        #                         os.path.join(self.control_path, 'um_env.py'))
+        #um_vars = um_env.vars
 
         assert len(self.input_paths) == 1
 
         # Set paths in environment variables.
-        for k in um_vars.keys():
-            um_vars[k] = um_vars[k].format(input_path=self.input_paths[0],
-                                           work_path=self.work_path)
-        os.environ.update(um_vars)
+        #for k in um_vars.keys():
+        #    um_vars[k] = um_vars[k].format(input_path=self.input_paths[0],
+        #                                   work_path=self.work_path)
+        #os.environ.update(um_vars)
 
         # The above needs to be done in parexe also.
         # FIXME: a better way to do this or remove.

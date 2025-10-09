@@ -66,7 +66,8 @@ def runcmd(model_type, config_path, init_run, n_runs, lab_path):
     node_increase = n_cpus_per_node < max_cpus_per_node
 
     # Increase the CPUs to accomodate the cpu-per-node request
-    if n_cpus > max_cpus_per_node and (node_increase or node_misalignment):
+    # if n_cpus > max_cpus_per_node and (node_increase or node_misalignment):
+    if False: # DKH: bypassing the node increase for Raapoi.
 
         # Number of requested nodes
         n_nodes = 1 + (n_cpus - 1) // n_cpus_per_node
@@ -116,12 +117,11 @@ def runscript():
         expt.resubmit()
     if expt.n_runs == 0:
         mail_job = ['#!/bin/tcsh',
-                    '#SBATCH -A snic2019-1-2',
                     '#SBATCH -t 0:05:00',
                     '#SBATCH -c 1',
                     '#SBATCH -J %s' % os.getcwd().split('/')[-1],
                     '#SBATCH --mail-type=END',
-                    '#SBATCH --mail-user="david.hutchinson@geo.su.se"',
+                    '#SBATCH --mail-user="david.hutchinson@unsw.edu.au"',
                     '',
                     'echo "email sent"']
         f = open('slurm-email','w')

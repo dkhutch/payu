@@ -1,0 +1,15 @@
+bin/payu-run:#!/usr/bin/env python
+bin/payu:#!/usr/bin/env python
+bin/payu-collate:#!/usr/bin/env python
+bin/payu-profile:#!/usr/bin/env python
+PyDom/ncio.py:#!/usr/bin/env python
+PyDom/eos.py:#!/usr/bin/env python
+PyDom/plotutils.py:#!/usr/bin/env python
+PyDom/isotools.py:#!/usr/bin/env python
+PyDom/pvutils.py:#!/usr/bin/env python
+PyDom/miscutils.py:#!/usr/bin/env python
+PyDom/__init__.py:#!/usr/bin/env python
+PyDom/gridutils.py:#!/usr/bin/env python
+PyDom/setup.py:#!/usr/bin/env python 
+PyDom/timeutils.py:#!/usr/bin/env python
+setup.cfg:executable = /usr/bin/env python

@@ -1,5 +1,12 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 # coding: utf-8
+# import os
+
+# print(os.environ['MODULEPATH'])
+
+#os.system('module purge')
+#os.system('module load intel/2022.05')
+# os.system('module list')
 
 from payu.subcommands import run_cmd
 run_cmd.runscript()
