@@ -87,9 +87,15 @@ def module(command, *args):
 
     cmd = '{0} python {1} {2}'.format(modulecmd, command, ' '.join(args))
 
-    envs, _ = subprocess.Popen(shlex.split(cmd),
-                               stdout=subprocess.PIPE).communicate()
-    exec(envs)
+    #curdir = os.getcwd()
+    #os.chdir('/nesi/project/vuw04597/dhutch')
+    #os.system('. spack-config/spack-enable.bash')
+    #os.system('spack load access-om2@git.2025.09.000=latest')
+    #os.chdir(curdir)
+
+    # envs, _ = subprocess.Popen(shlex.split(cmd),
+    #                            stdout=subprocess.PIPE).communicate()
+    # exec(envs)
 
 
 def lib_update(required_libs, lib_name):

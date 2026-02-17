@@ -156,7 +156,7 @@ def submit_job(script, config, vars=None):
     """Submit a userscript the scheduler."""
 
     # TODO: Temporary stub to replicate the old approach
-    sched_name = config.get('scheduler', 'pbs')
+    sched_name = config.get('scheduler', 'slurm')
     sched_type = scheduler_index[sched_name]
     sched = sched_type()
     cmd = sched.submit(script, config, vars)

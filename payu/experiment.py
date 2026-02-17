@@ -28,7 +28,8 @@ import yaml
 from payu import envmod
 from payu.fsops import mkdir_p, make_symlink, read_config, movetree
 from payu.fsops import list_archive_dirs
-from payu.schedulers.pbs import get_job_info, pbs_env_init, get_job_id
+# from payu.schedulers.pbs import get_job_info, pbs_env_init, get_job_id
+from payu.schedulers.slurm import Slurm
 from payu.models import index as model_index
 import payu.profilers
 from payu.runlog import Runlog
@@ -482,7 +483,7 @@ class Experiment(object):
             os.environ[var] = env_value
 
         mpi_config = self.config.get('mpi', {})
-        mpi_runcmd = mpi_config.get('runcmd', 'mpirun')
+        mpi_runcmd = mpi_config.get('runcmd', '/opt/nesi/CS400_centos7_bdw/impi/2021.5.1-intel-compilers-2022.0.2/mpi/2021.5.1/bin/mpiexec')
 
         if self.config.get('scalasca', False):
             mpi_runcmd = ' '.join(['scalasca -analyze', mpi_runcmd])
@@ -620,13 +621,11 @@ class Experiment(object):
 
         self.finish_time = datetime.datetime.now()
 
-        info = get_job_info()
-
-        if info is None:
-            # Not being run under PBS, reverse engineer environment
-            info = {
-                'PAYU_PATH': os.path.dirname(self.payu_path)
-            }
+        # info = get_job_info()
+        # Not being run under PBS, reverse engineer environment
+        info = {
+            'PAYU_PATH': os.path.dirname(self.payu_path)
+        }
 
         # Add extra information to save to jobinfo
         info.update(
@@ -651,7 +650,7 @@ class Experiment(object):
         # Remove any empty output files (e.g. logs)
         for fname in os.listdir(self.work_path):
             fpath = os.path.join(self.work_path, fname)
-            if os.path.getsize(fpath) == 0:
+            if not os.path.isdir(fpath) and os.path.getsize(fpath) == 0:
                 os.remove(fpath)
 
         # Clean up any profiling output
@@ -667,10 +666,10 @@ class Experiment(object):
             mkdir_p(error_log_dir)
 
             # NOTE: This is PBS-specific
-            job_id = get_job_id(short=False)
+            # job_id = get_job_id(short=False)
 
-            if job_id == '':
-                job_id = str(self.run_id)[:6]
+            # if job_id == '':
+            job_id = str(self.run_id)[:6]
 
             for fname in self.output_fnames:
 
@@ -907,7 +906,8 @@ class Experiment(object):
 
         logs = [
             f for f in os.listdir(os.curdir) if os.path.isfile(f) and (
-                f.startswith(tuple(log_filenames))
+                #f.startswith(tuple(log_filenames))
+                f.startswith('slurm-')
             )
         ]
 
